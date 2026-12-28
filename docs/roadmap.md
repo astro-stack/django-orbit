@@ -248,14 +248,14 @@ ticket search, incident bundles, hypotheses, test plans and PR context. The
 versioned Evidence API and compact request-family summary provide bounded,
 metadata-first evidence. These are existing capabilities, not future tools.
 
-### Current Hardening Slice (Unreleased)
+### Shipped in main for v0.15.0 (publication pending)
 
 - Preserve schema-operation safety independently of command recording (#72).
 - Align derived-text omission and residual-risk reports with MCP configuration.
 - Preserve feed filters across pagination and bound malformed pagination input.
 - Prevent stale asynchronous responses and clarify polling versus capture state.
 
-### Explorer (Unreleased)
+### Explorer (v0.15.0 in main)
 
 - Structured time, path, method, status-class and minimum-duration filters are
   implemented for the raw feed. Path and method match stored request and
@@ -281,11 +281,83 @@ metadata-first evidence. These are existing capabilities, not future tools.
 
 - Distinguish installed, disabled and unavailable optional watcher integrations
   in Health; an absent integration must not be reported as active.
-- Evaluate MCP SDK 2.x with protocol and tool-call tests before changing the
-  supported dependency range (#66).
+- MCP SDK 2.x compatibility and protocol/tool-call tests shipped in main for v0.15.0 (#66, #76); no duplicate work is planned.
 - Expand AI watcher integrations to LangChain, LiteLLM and provider HTTP fallbacks.
 - Add an OpenTelemetry bridge without replacing Django-native evidence.
 
 Local inspection, safety controls and portable handoffs remain open source.
 Optional Pro coordination can add shared history, approvals and automated
 verification without removing the existing local capabilities.
+
+
+## Delivery Plan — December 2026
+
+This is a proposed implementation sequence, not a release promise. The scope is
+to finish Orbit's local evidence-to-verification workflow before starting a
+separate product. Features already shipped must not be implemented twice.
+
+### Phase 0 — Close v0.15.0
+
+- [ ] Resolve [release follow-up #84](https://github.com/astro-stack/django-orbit/issues/84): run the full preflight against the final release commit, verify the annotated tag, publish via the trusted workflow, and verify PyPI, GitHub Release, documentation and clean core/MCP installation.
+- [ ] Confirm the actual supported Python/Django versions in docs and badges.
+- [ ] Confirm scheduled maintenance and required CI are healthy.
+- [ ] Close the follow-up issue only after public verification. Follow [publishing.md](publishing.md), not an ad-hoc upload.
+
+### Phase 1 — Request Explorer and truthful capture health
+
+- [ ] Group by request family while retaining raw Events, with stable pagination,
+  canonical URL filters, scoped metrics and clear orphan/incomplete families.
+- [ ] Distinguish active, installed-but-disabled, unavailable and failed optional
+  watchers. Surface capture gaps without representing them as healthy.
+- Acceptance: query count does not grow per displayed family; isolated/async
+  correlation, filter consistency, multi-database behavior and no host-app
+  interference. Add backend and browser interaction tests.
+
+### Phase 2 — Investigation Workspace
+
+- [ ] Present Summary, Timeline, Evidence and Agent Handoff in a single coherent
+  detail view; reuse the existing Evidence API and 26 MCP tools.
+- [ ] Link every hypothesis to evidence identifiers and limitations, with
+  masking and metadata-only rules preserved for all derived output.
+- [ ] Produce an exportable regression-test outline (not auto-executed code).
+- Acceptance: demo scenarios for exception, N+1 and job failure; incomplete
+  evidence is explicit; no secret leakage; dashboard remains usable offline.
+
+### Phase 3 — Orbit Verify (local, open source)
+
+- [ ] Compare incident-specific baseline and follow-up windows, using explicit
+  sample sizes, comparable scopes and quality metadata.
+- [ ] Report improved, unchanged, regressed or inconclusive; never imply that
+  absence of captured errors proves correctness.
+- [ ] Add opt-in query budgets/tests and CI-compatible evidence export with
+  machine-readable exit codes; support explicitly selected test scenarios.
+- Acceptance: deterministic tests cover improvements, regressions, no data,
+  sampling/truncation and unequal traffic; no automatic requests or mutation
+  from MCP. Local exports and verification stay in the MIT core.
+
+### Phase 4 — Selected extensions, after validation
+
+- P1: onboarding diagnostics, job chains/retry/duplicate evidence, commit or
+  release attribution, safe local-only replay design (opt-in, synthetic data,
+  no live side effects or automatic replay).
+- P2: OpenTelemetry bridge, additional AI integrations, selective profiling.
+- Consider Django Debug Toolbar and Silk for profiling; Telescope for job/
+  schedule visibility; Sentry for release correlation; Django Perf Rec for
+  regression testing. Do not reproduce their interfaces or expand into a
+  general-purpose APM.
+- Optional Orbit Pro: team-shared saved investigations, approvals, historical
+  release comparisons and orchestration. Core local inspection and verification
+  remain available without a paid product.
+
+### Definition of done / release gate
+
+- One goal per PR; changelog and user-facing docs updated in the same PR as code.
+- Full Python/JS suites, required version/MCP CI matrix, package and strict
+  docs checks green; browser smoke checks for affected views.
+- Verify clean install, migration, read-only MCP, masking, no host-app
+  interference, no unbounded queries or capture cost.
+- Test local demo from error to evidence to test outline to verification, with
+  inconclusive case visible. Publish release and verify the package before
+  declaring the initial workflow closed.
+- Further extensions are separately prioritized based on user evidence; do not
+  delay closure indefinitely to chase feature parity.

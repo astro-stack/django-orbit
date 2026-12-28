@@ -78,7 +78,7 @@ Every watcher's write path calls `_table_exists()` before touching the DB. The r
 
 ### MCP Server (`orbit/mcp_server.py`, `orbit/management/commands/orbit_mcp.py`)
 
-`create_mcp_server()` builds a `FastMCP` instance (from the optional `mcp>=1.0` package) that exposes 7 tools for AI assistants: `get_recent_requests`, `get_slow_queries`, `get_exceptions`, `get_n1_patterns`, `get_request_detail`, `search_entries`, `get_stats_summary`. Launched via `python manage.py orbit_mcp` using stdio transport. Install with `pip install django-orbit[mcp]`.
+`create_mcp_server()` supports MCP SDK 1.x and 2.x (`mcp>=1.0,<3.0`) and exposes 26 read-only tools, including capture health, request/endpoint and exception investigations, incident bundles, hypotheses and regression-test planning. See [docs/mcp.md](docs/mcp.md) for the authoritative tool list. Launched via `python manage.py orbit_mcp` using stdio transport. Install with `pip install django-orbit[mcp]`.
 
 ### Configuration (`orbit/conf.py`)
 
@@ -99,22 +99,9 @@ HTMX-powered dark UI at `/orbit/`. Main views: entry list, entry detail, stats (
 
 ## Release process
 
-After implementing and testing any change:
+For feature and fix PRs, add a changelog entry under `[Unreleased]`, update relevant MkDocs documentation, and run applicable checks before opening the PR. Do not bump the version or publish for every change. Follow [docs/publishing.md](docs/publishing.md) for the release PR, full preflight, merge, annotated tag, GitHub Release, trusted PyPI publication, and clean-install verification. Do not bypass required checks or push directly to main as part of an ordinary feature PR.
 
-1. Update `CHANGELOG.md` — add entry under `## [Unreleased]` or the new version section
-2. Bump `version` in `pyproject.toml`
-3. Run full test suite: `pytest --tb=short -q`
-4. Commit and push to `main`
-5. Build: `python -m build`
-6. Publish: `python -m twine upload dist/django_orbit-X.Y.Z*`
-7. **Update the MkDocs documentation** for any user-visible change:
-   - New feature → new page in `docs/` + add to `mkdocs.yml` nav
-   - Config key added/changed → update `docs/configuration.md`
-   - Dashboard change → update `docs/dashboard.md`
-   - "What's New" → update `docs/index.md`
-8. Deploy the docs: `mkdocs gh-deploy`
-
-Documentation must be updated in the **same commit or PR** as the code change. Never ship a feature without updating the docs.
+Documentation must be updated in the **same commit or PR** as the code change. Never ship a feature without updating the docs. See [docs/roadmap.md](docs/roadmap.md) for prioritized delivery and completion gates.
 
 ## Commit style
 
